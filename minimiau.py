@@ -39,29 +39,29 @@ class Rock_it(GameSprite):
         keys = key.get_pressed()
         if keys[K_w] and self.rect.top > 0:
             self.rect.y -= self.speed
-            direction_up = True
-            direction_down = False
+            self.direction_up = True
+            self.direction_down = False
         elif keys[K_s] and self.rect.bottom < WIN_HEIGHT:
             self.rect.y += self.speed
-            direction_up = False
-            direction_down = True
+            self.direction_up = False
+            self.direction_down = True
         else:
-            direction_up = False
-            direction_down = False
+            self.direction_up = False
+            self.direction_down = False
 
     def update_r(self):
         keys = key.get_pressed()
         if keys[K_UP] and self.rect.top > 0:
             self.rect.y -= self.speed
-            direction_up = True
-            direction_down = False
+            self.direction_up = True
+            self.direction_down = False
         elif keys[K_DOWN] and self.rect.bottom < WIN_HEIGHT:
             self.rect.y += self.speed
-            direction_up = False
-            direction_down = True
+            self.direction_up = False
+            self.direction_down = True
         else:
-            direction_up = False
-            direction_down = False
+            self.direction_up = False
+            self.direction_down = False
 
 class Ball(GameSprite):
 
@@ -74,32 +74,37 @@ class Ball(GameSprite):
     def random_speed(self):
         self.speed_x *= choice((-1, 1))
         self.speed_y *= choice((-1, 1))
+    
+    def reset(self):
+        self.rect.center = (WIN_WIDTH // 2, WIN_HEIGHT// 2)
+        self.random_speed()
 
     def update(self, platform_l, platform_r):
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
 
-        if self.rect.y <= 0 or self.rect.bottom >= WIN_HEIGHT:
-            self.speed_y *= -1
-
         if sprite.collide_rect(self, platform_l):
             self.speed_x = abs(self.speed_x)
             if platform_l.direction_up:
-                print('вверх лечу')
+                #print('вверх лечу')
                 self.speed_y = -1 * abs(self.speed_y)
             elif platform_l.direction_down:
-                print('вниз лечу')
+                #print('вниз лечу')
                 self.speed_y = abs(self.speed_y)
 
         elif sprite.collide_rect(self, platform_r):
             self.speed_x = -1 * abs(self.speed_x)
             if platform_r.direction_up:
-                print('вверх лечу')
+                #print('вверх лечу')
                 self.speed_y = -1 * abs(self.speed_y)
             elif platform_r.direction_down:
-                print('вниз лечу')
+                #print('вниз лечу')
                 self.speed_y = abs(self.speed_y)
 
+        if self.rect.y <= 0:
+            self.speed_y = abs(self.speed_y)
+        elif self.rect.bottom >= WIN_HEIGHT:
+            self.speed_y = - abs(self.speed_y)
 
 #print(backround.get_width(), '*', backround.get_height())
 def main():
@@ -123,6 +128,13 @@ def main():
     mixer.music.play(loops=-1)
     #money = mixer.Sound('money.ogg')
     #kick = mixer.Sound('kick.ogg')
+
+    SCHET_L = 0
+    SCHET_R = 0
+
+    main_font = font.SysFont('Verdana', 60)
+    schet = main_font.render(f'{SCHET_L} : {SCHET_R}', True, (128, 148, 175))
+    schet_rect = schet.get_rect(midtop=(WIN_WIDTH // 2, 5))
 
     guy1 = Rock_it('cat.png', 60, WIN_HEIGHT // 2, 100, 150, 6)
     guy2 = Rock_it('sobacka2.png',WIN_WIDTH - 60, WIN_HEIGHT // 2, 100, 150, 6)
@@ -151,6 +163,20 @@ def main():
             guy1.draw(okoshko)
             guy2.draw(okoshko)
             pizza.draw(okoshko)
+            okoshko.blit(schet, schet_rect)
+
+            if pizza.rect.right < 0:
+                SCHET_R += 1
+                schet = main_font.render(f'{SCHET_L} : {SCHET_R}', True, (128, 148, 175))
+                schet_rect = schet.get_rect(midtop=(WIN_WIDTH // 2, 5))
+                pizza.reset()
+            elif pizza.rect.left > WIN_WIDTH:
+                SCHET_L += 1
+                schet = main_font.render(f'{SCHET_L} : {SCHET_R}', True, (128, 148, 175))
+                schet_rect = schet.get_rect(midtop=(WIN_WIDTH // 2, 5))
+                pizza.reset()
+
+
 
             if False:
                 game = False
